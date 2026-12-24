@@ -10,10 +10,10 @@ const CORE = [
   '/icon-maskable-512.png',
   '/apple-touch-icon.png',
   '/misbaha-192.png',
-  '/kufi-400.woff2',
-  '/kufi-700.woff2',
-  '/sans-400.woff2',
-  '/sans-600.woff2'
+  '/fonts/kufi-400.woff2',
+  '/fonts/kufi-700.woff2',
+  '/fonts/sans-400.woff2',
+  '/fonts/sans-600.woff2'
 ];
 
 const CORE_UNIQUE = CORE.filter(function (u, i) { return CORE.indexOf(u) === i; });
