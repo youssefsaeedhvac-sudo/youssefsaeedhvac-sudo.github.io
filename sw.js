@@ -1,5 +1,5 @@
 /* Youssef Saeed programs PWA — page, icons and fonts only. Never touches the APK. */
-const VERSION = 'youssef-saeed-v12';
+const VERSION = 'youssef-saeed-v13';
 const CORE = [
   '/',
   '/index.html',
