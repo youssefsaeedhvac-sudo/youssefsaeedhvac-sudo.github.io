@@ -233,10 +233,11 @@
         <div class="app-sub">مسبحة رقمية — عدّاد وخرز وصوت، بتشتغل من غير نت.</div>
       </div>
     </div>
-    <a class="btn btn-gold" href="/misbaha.apk" download="misbaha.apk" rel="noreferrer">
+    <a class="btn btn-gold" id="dl-m" href="/misbaha.apk" download="misbaha.apk" rel="noreferrer">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4.2-4.2M12 15l4.2-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17.5v1.6A1.9 1.9 0 0 0 5.9 21h12.2a1.9 1.9 0 0 0 1.9-1.9v-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       حمّل المسبحة
     </a>
+    <p class="dl-count" id="dlcount-m" hidden><span id="dlcount-mt"></span></p>
 
   </section>
 
@@ -259,27 +260,46 @@
 <script>
   (function () {
     var BASE = 'https://abacus.jasoncameron.dev';
-    var NS = 'youssef-saeed-site', ID = 'islami-downloads';
-    var line = document.getElementById('dlcount');
-    var txt = document.getElementById('dlcount-t');
-    var btn = document.getElementById('dl');
-    var value = 0;
-    function words(n) {
-      if (n === 1) return 'البرنامج اتحمّل مرة واحدة';
-      if (n === 2) return 'البرنامج اتحمّل مرتين';
-      if (n >= 3 && n <= 10) return 'البرنامج اتحمّل ' + n + ' مرات';
-      return 'البرنامج اتحمّل ' + n.toLocaleString('en-US') + ' مرة';
+    var NS = 'youssef-saeed-site';
+
+    function words(n, f) {
+      if (n === 1) return f.one;
+      if (n === 2) return f.two;
+      if (n >= 3 && n <= 10) return f.few.replace('{n}', n);
+      return f.many.replace('{n}', n.toLocaleString('en-US'));
     }
-    function paint() {
-      if (value > 0) { txt.textContent = words(value); line.hidden = false; }
+
+    function setup(lineId, btnId, key, forms) {
+      var line = document.getElementById(lineId);
+      var txt = document.getElementById(lineId + '-t');
+      var btn = document.getElementById(btnId);
+      if (!line || !txt) return;
+      var value = 0;
+      function paint() {
+        if (value > 0) { txt.textContent = words(value, forms); line.hidden = false; }
+      }
+      fetch(BASE + '/get/' + NS + '/' + key, { cache: 'no-store' })
+        .then(function (r) { if (r.status === 404) return { value: 0 }; if (!r.ok) throw 0; return r.json(); })
+        .then(function (d) { value = Number(d && d.value) || 0; paint(); })
+        .catch(function () {});
+      if (btn) btn.addEventListener('click', function () {
+        value += 1; paint();
+        try { fetch(BASE + '/hit/' + NS + '/' + key, { mode: 'no-cors', keepalive: true, cache: 'no-store' }).catch(function () {}); } catch (e) {}
+      });
     }
-    fetch(BASE + '/get/' + NS + '/' + ID, { cache: 'no-store' })
-      .then(function (r) { if (r.status === 404) return { value: 0 }; if (!r.ok) throw 0; return r.json(); })
-      .then(function (d) { value = Number(d && d.value) || 0; paint(); })
-      .catch(function () {});
-    if (btn) btn.addEventListener('click', function () {
-      value += 1; paint();
-      try { fetch(BASE + '/hit/' + NS + '/' + ID, { mode: 'no-cors', keepalive: true, cache: 'no-store' }).catch(function () {}); } catch (e) {}
+
+    setup('dlcount', 'dl', 'islami-downloads', {
+      one: 'البرنامج اتحمّل مرة واحدة',
+      two: 'البرنامج اتحمّل مرتين',
+      few: 'البرنامج اتحمّل {n} مرات',
+      many: 'البرنامج اتحمّل {n} مرة'
+    });
+
+    setup('dlcount-m', 'dl-m', 'misbaha-downloads', {
+      one: 'المسبحة اتحمّلت مرة واحدة',
+      two: 'المسبحة اتحمّلت مرتين',
+      few: 'المسبحة اتحمّلت {n} مرات',
+      many: 'المسبحة اتحمّلت {n} مرة'
     });
   })();
 </script>
