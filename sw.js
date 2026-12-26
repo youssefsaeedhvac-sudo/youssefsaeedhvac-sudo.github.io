@@ -1,5 +1,5 @@
 /* Youssef Saeed programs PWA — page, icons and fonts only. Never touches the APK. */
-const VERSION = 'youssef-saeed-v19';
+const VERSION = 'youssef-saeed-v20';
 const CORE = [
   '/',
   '/index.html',
@@ -10,7 +10,6 @@ const CORE = [
   '/icon-maskable-512.png',
   '/apple-touch-icon.png',
   '/misbaha-192.png',
-  '/kalima-192.png',
   '/fonts/kufi-400.woff2',
   '/fonts/kufi-700.woff2',
   '/fonts/sans-400.woff2',
