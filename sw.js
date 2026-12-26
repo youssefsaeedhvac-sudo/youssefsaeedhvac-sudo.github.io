@@ -1,5 +1,5 @@
 /* Youssef Saeed programs PWA — page, icons and fonts only. Never touches the APK. */
-const VERSION = 'youssef-saeed-v20';
+const VERSION = 'youssef-saeed-v21';
 const CORE = [
   '/',
   '/index.html',
@@ -52,8 +52,11 @@ self.addEventListener('fetch', function (event) {
     event.respondWith(
       fetch(request)
         .then(function (response) {
-          const copy = response.clone();
-          caches.open(VERSION).then(function (cache) { cache.put('/', copy); });
+          /* only the site root is stored under '/', never another page */
+          if (url.pathname === '/' || url.pathname === '/index.html') {
+            const copy = response.clone();
+            caches.open(VERSION).then(function (cache) { cache.put('/', copy); });
+          }
           return response;
         })
         .catch(function () {
