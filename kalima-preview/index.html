@@ -36,9 +36,12 @@
   #controls { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 10px; }
   .row { display: flex; align-items: center; gap: 10px; }
   .lbl { font-size: 12.5px; color: #9a9a9a; min-width: 78px; }
-  .dots { display: flex; gap: 10px; }
-  .dot { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #2a2a2a; }
-  .dot.on { border-color: #f0f0f0; box-shadow: 0 0 0 2px #000 inset; }
+  .themes { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; flex: 1; scrollbar-width: thin; }
+  .chip { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 12px; border: 2px solid #2a2a2a;
+    position: relative; cursor: pointer; }
+  .chip.on { border-color: #f5f5f5; }
+  .chip i { position: absolute; inset-inline-end: 5px; bottom: 5px; width: 9px; height: 9px; border-radius: 50%; }
+
   input[type=range] { flex: 1; accent-color: #D4AF37; }
   button.ctl { background: #171717; color: #ddd; border: 1px solid #262626; border-radius: 10px;
     padding: 7px 12px; font-family: inherit; font-size: 13px; }
@@ -59,13 +62,9 @@
 </div>
 
 <div id="controls">
-  <div class="row">
-    <span class="lbl">لون اللمسة</span>
-    <div class="dots">
-      <div class="dot on" data-accent="gold" style="background:#D4AF37"></div>
-      <div class="dot" data-accent="white" style="background:#FFFFFF"></div>
-      <div class="dot" data-accent="blue" style="background:#4A9EFF"></div>
-    </div>
+  <div class="row" style="align-items:center">
+    <span class="lbl" id="thName" style="min-width:112px">السمة</span>
+    <div class="themes" id="themes"></div>
   </div>
   <div class="row">
     <span class="lbl">ارتفاع اللوحة</span>
@@ -76,6 +75,7 @@
     <span class="lbl">اللغة</span>
     <button class="ctl on" id="arBtn">عربي</button>
     <button class="ctl" id="enBtn">English</button>
+    <button class="ctl" id="pwBtn">حقل كلمة مرور</button>
     <button class="ctl" id="clrBtn" style="margin-inline-start:auto">امسح</button>
   </div>
 </div>
@@ -88,7 +88,7 @@
   'use strict';
 
   var K = {
-    PAD_T: 0.01667, SUG_H: 0.10741, DIG_H: 0.14074,
+    PAD_T: 0.01667, TOOL: 0.0720, SUG_H: 0.10741, DIG_H: 0.14074,
     ROW1: 0.18148, ROW2: 0.18148, ROW3: 0.24630,
     BOT_H: 0.13519, PAD_B: 0.01296,
     F_LET: 0.05093, F_DIG: 0.06852, F_SUG: 0.05370, F_SUG_MID: 0.05926,
@@ -96,7 +96,7 @@
     I_BOT_EMOJI: 0.02593, I_BACK: 0.06111, I_ENTER: 0.03148,
     W_123: 0.12778, W_EMOJI: 0.09630, W_ENTER: 0.13889, W_DEL: 0.14537
   };
-  var TOTAL = K.PAD_T + K.SUG_H + K.DIG_H + K.ROW1 + K.ROW2 + K.ROW3 + K.BOT_H + K.PAD_B;
+  var TOTAL = K.PAD_T + K.TOOL + K.SUG_H + K.DIG_H + K.ROW1 + K.ROW2 + K.ROW3 + K.BOT_H + K.PAD_B;
   var DAMP = 0.70, BASE = 0.60;
 
   var TGT = { 'ض':2679,'ص':1960,'ث':2340,'ق':2562,'ف':2964,'غ':3256,'ع':2596,'ه':736,
@@ -114,6 +114,9 @@
   var SYM1 = ['@','#','$','_','&','-','+','(',')','/'];
   var SYM2 = ['*','"',"'",':',';','!','?','%','='];
   var SYM3 = ['.',',','٠','٥','١','٢','٣'];
+  var SYM4 = ['%','€','£','¥','©','®','™','•','°','§'];
+  var SYM5 = ['[',']','{','}','<','>','|','\\','~'];
+  var SYM6 = ['،','؛','؟','…','–','—','٪'];
 
   var EMOJI = ['😀','😂','😅','🙂','😍','😘','😎','🤔','😢','😡','👍','👎','🙏','👏','💪','🤝',
     '❤️','🔥','✨','🎉','😴','😭','😇','🙄','🤲','☕','🌙','☀️','📱','💰','🚗','⚽'];
@@ -127,8 +130,44 @@
   var EN_WORDS = ['the','you','and','thanks','please','tomorrow','today','work','home','call',
     'send','address','time','money','tomorrow','good','morning','night','okay','sure'];
 
+  var THEMES = [
+    { n: 'أبيض بدهبي',  bg: '#FFFFFF', ink: '#141414', dim: '#9A9A9A', sug: '#3A3A3A', a: '#B8912A', ah: '#D9B45A', al: '#A67F1E', on: '#FFF8E6' },
+    { n: 'بيج كريمي',   bg: '#F6F0E4', ink: '#2B241C', dim: '#9C8E7A', sug: '#4A4034', a: '#A9743F', ah: '#C79058', al: '#8C5C2C', on: '#FFF6EC' },
+    { n: 'أزرق فاتح',   bg: '#EAF2FC', ink: '#12305A', dim: '#7A90AE', sug: '#2A4A78', a: '#2F6FDB', ah: '#5A92EE', al: '#2159B8', on: '#FFFFFF' },
+    { n: 'أخضر نعناعي', bg: '#E9F7EF', ink: '#0F3D2A', dim: '#7B9C8A', sug: '#1E5741', a: '#12A05F', ah: '#2CC07C', al: '#0C834C', on: '#FFFFFF' },
+    { n: 'وردي هادي',   bg: '#FBEFF4', ink: '#4A1F33', dim: '#A98A97', sug: '#6B3348', a: '#C2547E', ah: '#D97AA0', al: '#A23E66', on: '#FFFFFF' },
+    { n: 'موف فاتح',    bg: '#F2EEFB', ink: '#2E2148', dim: '#8F86A8', sug: '#453465', a: '#7B5BC4', ah: '#9A7FDB', al: '#6244A8', on: '#FFFFFF' },
+    { n: 'أسود بدهبي',  bg: '#000000', ink: '#FFFFFF', dim: '#8E8E8E', sug: '#E4E4E4', a: '#D4AF37', ah: '#E2C05A', al: '#C09A28', on: '#1A1405' },
+    { n: 'كحلي',        bg: '#0B1526', ink: '#F2F5FA', dim: '#7C8DA6', sug: '#DCE6F5', a: '#6FA8FF', ah: '#9CC6FF', al: '#4A86E8', on: '#08122A' },
+    { n: 'رمادي غامق',  bg: '#1C1C1E', ink: '#F5F5F5', dim: '#8E8E93', sug: '#E6E6E6', a: '#D4AF37', ah: '#E2C05A', al: '#C09A28', on: '#1A1405' },
+    { n: 'بني',         bg: '#1A120B', ink: '#F5EDE4', dim: '#A08A76', sug: '#EADFD2', a: '#C89B6A', ah: '#DBB287', al: '#A87F4E', on: '#1A120B' },
+    { n: 'نبيتي خمري',  bg: '#24060E', ink: '#FBEAEE', dim: '#A9808B', sug: '#F3D9E0', a: '#E0556F', ah: '#EE7F93', al: '#C13C55', on: '#2A0710' },
+    { n: 'أزرق غامق',   bg: '#071A33', ink: '#E8F1FF', dim: '#7B93B5', sug: '#CFE3FA', a: '#35C2F0', ah: '#63D4F7', al: '#1E9FCB', on: '#04121F' },
+    { n: 'أسود لرمادي', bg: '#000000', bg2: '#2C2C2C', ink: '#FFFFFF', dim: '#9A9A9A', sug: '#E4E4E4', a: '#D4AF37', ah: '#E2C05A', al: '#C09A28', on: '#1A1405' },
+    { n: 'كحلي لأسود',  bg: '#122B54', bg2: '#000000', ink: '#F2F6FF', dim: '#8296B4', sug: '#DCE7F7', a: '#5B9DFF', ah: '#8CBEFF', al: '#3A7CE0', on: '#08152C' },
+    { n: 'بنفسجي غامق', bg: '#2A1148', bg2: '#05010A', ink: '#F3E9FF', dim: '#9C8AB8', sug: '#E6D9F7', a: '#A970FF', ah: '#C29BFF', al: '#8A4EE8', on: '#150826' },
+    { n: 'نعناعي لأسود',bg: '#0E3B2C', bg2: '#04100D', ink: '#E9FFF7', dim: '#84A99B', sug: '#D2F5E7', a: '#3BE0A0', ah: '#6DF0BC', al: '#22B87C', on: '#04140E' },
+    { n: 'ذهبي غامق',   bg: '#2A1D08', bg2: '#000000', ink: '#FFF3D6', dim: '#A99672', sug: '#F2E4C4', a: '#D4AF37', ah: '#E8C86A', al: '#B8942A', on: '#1A1206' },
+    { n: 'سماوي فاتح',  bg: '#EAF6FF', bg2: '#CDE9FF', ink: '#0A2A44', dim: '#6E8CA6', sug: '#234A6B', a: '#1F7AE0', ah: '#4A9BF0', al: '#155CBF', on: '#FFFFFF' }
+  ];
+  var TH = THEMES[6];
+
+  function hexRgb(h) {
+    h = h.replace('#', '');
+    return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)];
+  }
+
+  function applyTheme(i) {
+    TH = THEMES[i];
+    TEXT = TH.ink; DIM = TH.dim; SUG_SIDE = TH.sug;
+    GOLD = TH.a; GOLD_HI = TH.ah; GOLD_LO = TH.al; ON_GOLD = TH.on;
+    var r = hexRgb(TH.a);
+    PRESS_RGBA = 'rgba(' + r[0] + ',' + r[1] + ',' + r[2] + ',0.18)';
+    draw();
+  }
+
   var S = {
-    layer: 'ar', shift: false, panel: -1, tab: 0,
+    layer: 'ar', shift: false, panel: -1, tab: 0, symPage: 0, pw: false,
     accent: 'gold', hf: 1,
     text: '', caret: 0,
     pressed: null, cursor: false, longHandled: false, swiped: false,
@@ -143,27 +182,38 @@
   var W = 0, H = 0, G = null;
 
   /* ---------- colours ---------- */
-  function accent() { return S.accent === 'white' ? '#FFFFFF' : S.accent === 'blue' ? '#4A9EFF' : '#D4AF37'; }
-  function accentHi() { return S.accent === 'white' ? '#F7F7F7' : S.accent === 'blue' ? '#7FBBFF' : '#E2C05A'; }
-  function accentLo() { return S.accent === 'white' ? '#CFCFCF' : S.accent === 'blue' ? '#2F80ED' : '#C09A28'; }
-  function onAccent() { return S.accent === 'white' ? '#111111' : S.accent === 'blue' ? '#FFFFFF' : '#1A1405'; }
-  function accentPress() {
-    return S.accent === 'white' ? 'rgba(255,255,255,0.13)'
-      : S.accent === 'blue' ? 'rgba(74,158,255,0.20)' : 'rgba(212,175,55,0.18)';
-  }
+  function accent() { return GOLD; }
+  function accentHi() { return GOLD_HI; }
+  function accentLo() { return GOLD_LO; }
+  function onAccent() { return ON_GOLD; }
+  function accentPress() { return PRESS_RGBA; }
   var GOLD = '#D4AF37', GOLD_HI = '#E2C05A', GOLD_LO = '#C09A28', ON_GOLD = '#1A1405';
   var TEXT = '#FFFFFF', DIM = '#8E8E8E', SUG_SIDE = '#E4E4E4';
+  var PRESS_RGBA = 'rgba(212,175,55,0.18)';
+
+  function paintBoard(g) {
+    if (TH.bg2) {
+      var gr = ctx.createLinearGradient(0, 0, 0, g.h);
+      gr.addColorStop(0, TH.bg);
+      gr.addColorStop(1, TH.bg2);
+      ctx.fillStyle = gr;
+    } else {
+      ctx.fillStyle = TH.bg;
+    }
+    ctx.fillRect(0, 0, g.w, g.h);
+  }
 
   /* ---------- geometry ---------- */
   function layout() {
     var hf = S.hf;
     var padTop = W * K.PAD_T * hf;
+    var toolH = W * K.TOOL * hf;
     var sugH = W * K.SUG_H * hf;
     var digH = W * K.DIG_H * hf;
     var botH = W * K.BOT_H * hf;
     var rh1 = W * K.ROW1 * hf, rh2 = W * K.ROW2 * hf, rh3 = W * K.ROW3 * hf;
     var g = {
-      w: W, h: W * TOTAL * hf, hf: hf, padTop: padTop, sugH: sugH, digH: digH, botH: botH,
+      w: W, h: W * (S.pw ? (TOTAL - K.SUG_H) : TOTAL) * hf, hf: hf, padTop: padTop, toolH: toolH, sugH: sugH, digH: digH, botH: botH,
       rh1: rh1, rh2: rh2, rh3: rh3,
       fLetter: W * K.F_LET * hf, fDigit: W * K.F_DIG * hf, fSug: W * K.F_SUG * hf,
       fSugMid: W * K.F_SUG_MID * hf, fBot: W * K.F_BOT * hf, f123: W * K.F_123 * hf,
@@ -183,13 +233,20 @@
   function build(g) {
     var w = g.w, y = g.padTop;
 
+    var TB = ['tb_clip', 'tb_phr', 'tb_emoji', 'tb_lang', 'tb_theme', 'tb_size', 'tb_set'];
+    var tw = w / 7;
+    for (var ti = 0; ti < TB.length; ti++) add(g, ti * tw, y, tw, g.toolH, TB[ti]);
+    y += g.toolH;
+
     if (S.panel >= 0) { buildPanel(g); return; }
 
     /* suggestions */
-    var sug = suggestions();
-    var cw3 = w / 3;
-    for (var i = 0; i < 3; i++) add(g, i * cw3, y, cw3, g.sugH, 'sug', { idx: i, label: sug[i] || '' });
-    y += g.sugH;
+    if (!S.pw) {
+      var sug = suggestions();
+      var cw3 = w / 3;
+      for (var i = 0; i < 3; i++) add(g, i * cw3, y, cw3, g.sugH, 'sug', { idx: i, label: sug[i] || '' });
+      y += g.sugH;
+    }
 
     if (S.layer === 'emoji') {
       var hdr = w * 0.100;
@@ -202,8 +259,7 @@
       y += 4 * eh;
       var wAbE = w * 0.14, wEnE = w * K.W_ENTER, wTlE = w * K.W_EMOJI;
       add(g, 0, y, wAbE, g.botH, 'abc', { label: 'أ ب' });
-      add(g, wAbE, y, wTlE, g.botH, 'phrases');
-      add(g, wAbE + wTlE, y, w - wAbE - wTlE - wEnE, g.botH, 'space');
+      add(g, wAbE, y, w - wAbE - wEnE, g.botH, 'space');
       add(g, w - wEnE, y, wEnE, g.botH, 'enter');
       return;
     }
@@ -217,7 +273,8 @@
     var r1, r2, r3;
     if (S.layer === 'ar') { r1 = AR1; r2 = AR2; r3 = AR3; }
     else if (S.layer === 'en') { r1 = EN1; r2 = EN2; r3 = EN3; }
-    else { r1 = SYM1; r2 = SYM2; r3 = SYM3; }
+    else if (S.symPage === 0) { r1 = SYM1; r2 = SYM2; r3 = SYM3; }
+    else { r1 = SYM4; r2 = SYM5; r3 = SYM6; }
 
     if (S.layer === 'ar') {
       var u11 = w / 11;
@@ -251,18 +308,22 @@
       var w123e = w * 0.118, wEmoe = w * 0.090, wPun = w * 0.052;
       add(g, 0, y, w123e, g.botH, 'num', { label: '123' });
       add(g, w123e, y, wEmoe, g.botH, 'emoji');
-      add(g, w123e + wEmoe, y, wEmoe, g.botH, 'phrases');
-      add(g, w123e + 2 * wEmoe, y, wPun, g.botH, 'char', { label: ',' });
-      var spX = w123e + 2 * wEmoe + wPun;
+      add(g, w123e + wEmoe, y, wPun, g.botH, 'char', { label: ',' });
+      var spX = w123e + wEmoe + wPun;
       add(g, spX, y, w - spX - wPun - wEn, g.botH, 'space');
       add(g, spX + (w - spX - wPun - wEn), y, wPun, g.botH, 'char', { label: '.' });
       add(g, w - wEn, y, wEn, g.botH, 'enter');
     } else {
       var w123 = w * K.W_123, wEmo = w * K.W_EMOJI;
       add(g, 0, y, w123, g.botH, (S.layer === 'sym') ? 'abc' : 'num', { label: (S.layer === 'sym') ? 'أ ب' : '123' });
-      add(g, w123, y, wEmo, g.botH, 'emoji');
-      add(g, w123 + wEmo, y, wEmo, g.botH, 'phrases');
-      var spX2 = w123 + 2 * wEmo;
+      var kx = w123;
+      if (S.layer === 'sym') {
+        var wPg = w * 0.115;
+        add(g, w123, y, wPg, g.botH, 'sympage', { label: S.symPage === 0 ? '1/2' : '2/2' });
+        kx = w123 + wPg;
+      }
+      add(g, kx, y, wEmo, g.botH, 'emoji');
+      var spX2 = kx + wEmo;
       add(g, spX2, y, w - spX2 - wEn, g.botH, 'space');
       add(g, w - wEn, y, wEn, g.botH, 'enter');
     }
@@ -271,11 +332,11 @@
   function buildPanel(g) {
     var w = g.w, h = g.h;
     var x0 = w * 0.04, x1 = w * 0.96;
-    var y0 = g.padTop + w * 0.050, tabH = w * 0.090, half = (x1 - x0) / 2;
+    var y0 = g.padTop + g.toolH + w * 0.022, tabH = w * 0.090, half = (x1 - x0) / 2;
     add(g, x0, y0, half, tabH, 'tab', { idx: 0 });
     add(g, x0 + half, y0, half, tabH, 'tab', { idx: 1 });
     var rowH = w * 0.098, ry0 = y0 + tabH + w * 0.030;
-    var items = (S.tab === 0) ? PHRASES : CLIP;
+    var items = (S.tab === 0) ? PHRASES : (S.pw ? ['الحافظة متقفلة في حقول كلمة المرور'] : CLIP);
     var y1 = Math.min(h - g.padTop * 2, ry0 + rowH * items.length + w * 0.130);
     g.panelBox = { x0: x0, y0: y0, x1: x1, y1: y1 };
     for (var i = 0; i < items.length; i++) add(g, x0 + w * 0.03, ry0 + i * rowH, (x1 - x0) - w * 0.06, rowH, 'item', { idx: i });
@@ -288,24 +349,37 @@
     return m ? m[0] : '';
   }
   function suggestions() {
+    if (S.pw) return ['', '', ''];
     var wd = currentWord(), pool, out = [], i;
     if (S.layer === 'en') {
       pool = EN_WORDS;
       if (!wd) return ['the', 'you', 'and'];
       for (i = 0; i < pool.length && out.length < 3; i++)
         if (pool[i].indexOf(wd.toLowerCase()) === 0 && pool[i] !== wd.toLowerCase()) out.push(pool[i]);
-      return out.length ? out : ['the', 'you', 'and'];
+      if (!out.length) return ['the', 'you', 'and'];
+    } else {
+      pool = AR_WORDS;
+      if (!wd) return ['هجيلك', 'بكرة', 'النهارده'];
+      for (i = 0; i < pool.length && out.length < 3; i++)
+        if (pool[i].indexOf(wd) === 0 && pool[i] !== wd) out.push(pool[i]);
+      if (!out.length) return ['هجيلك', 'بكرة', 'النهارده'];
     }
-    pool = AR_WORDS;
-    if (!wd) return ['هجيلك', 'بكرة', 'النهارده'];
-    for (i = 0; i < pool.length && out.length < 3; i++)
-      if (pool[i].indexOf(wd) === 0 && pool[i] !== wd) out.push(pool[i]);
-    return out.length ? out : ['هجيلك', 'بكرة', 'النهارده'];
+    return [out[1] || '', out[0], out[2] || ''];
   }
   function esc(s) {
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
   function renderText() {
+    if (S.pw) {
+      typedEl.className = '';
+      var dots = '';
+      for (var q = 0; q < S.text.length; q++) dots += (S.text.charAt(q) === '\n' ? '<br>' : '•');
+      var head = '', tail = '';
+      for (var z = 0; z < S.caret; z++) head += (S.text.charAt(z) === '\n' ? '<br>' : '•');
+      for (var z2 = S.caret; z2 < S.text.length; z2++) tail += (S.text.charAt(z2) === '\n' ? '<br>' : '•');
+      typedEl.innerHTML = (S.text ? head + '<span class="caret"></span>' + tail : '<span class="caret"></span>');
+      return;
+    }
     if (!S.text) {
       typedEl.className = S.layer === 'en' ? 'ltr' : '';
       typedEl.innerHTML = '<span class="empty">اكتب هنا…</span><span class="caret"></span>';
@@ -327,6 +401,16 @@
       renderText(); redraw();
     }
   }
+  function deleteWord() {
+    var t = S.text.slice(0, S.caret);
+    var m = t.match(/\s*[\u0621-\u064Aa-zA-Z']+\s*$/);
+    var cnt = m ? m[0].length : 1;
+    if (cnt < 1) cnt = 1;
+    S.text = S.text.slice(0, S.caret - cnt) + S.text.slice(S.caret);
+    S.caret -= cnt;
+    renderText(); redraw();
+  }
+
   function replaceWordWith(str) {
     var t = S.text.slice(0, S.caret), m = t.match(/[\u0621-\u064Aa-zA-Z']+$/);
     var start = m ? S.caret - m[0].length : S.caret;
@@ -458,10 +542,9 @@
     var g = G;
     if (!g) return;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, g.w, g.h);
+    paintBoard(g);
 
-    if (S.panel >= 0) { drawPanel(g); return; }
+    if (S.panel >= 0) { drawPanel(g); drawToolbar(g); return; }
     if (S.layer === 'emoji') { drawEmojiLayer(g); return; }
 
     /* pressed highlight sits under the glyphs */
@@ -474,6 +557,7 @@
 
     for (var i = 0; i < g.keys.length; i++) {
       var k = g.keys[i], cx = k.x + k.w / 2, cy = k.y + k.h / 2;
+      if (k.act.indexOf('tb_') === 0) continue;
       if (k.act === 'sug') {
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         if (k.idx === 1) { font(g.fSugMid, 600); ctx.fillStyle = GOLD; }
@@ -500,6 +584,11 @@
         font(g.fBot, (S.layer === 'en') ? 600 : 400);
         ctx.fillStyle = TEXT;
         ctx.fillText(lbl, cx, cy + g.fBot * 0.10);
+      } else if (k.act === 'sympage') {
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = TEXT;
+        latin(g.f123 * 0.86, 400);
+        ctx.fillText(k.label, cx, cy);
       } else if (k.act === 'num' || k.act === 'abc') {
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillStyle = TEXT;
@@ -517,6 +606,107 @@
         ctx.fillText(lb, cx, cy);
       }
     }
+    drawToolbar(g);
+    drawKeyPreview(g);
+  }
+
+  function drawToolbar(g) {
+    var ty = g.padTop + g.toolH / 2, s = g.w * 0.0255;
+    for (var i = 0; i < g.keys.length; i++) {
+      var k = g.keys[i];
+      if (k.act.indexOf('tb_') !== 0) continue;
+      var cx = k.x + k.w / 2;
+      if (k === S.pressed) {
+        ctx.fillStyle = accentPress();
+        rr(k.x + g.w * 0.004, k.y + g.w * 0.004, k.w - g.w * 0.008, k.h - g.w * 0.008, g.w * 0.014);
+        ctx.fill();
+      }
+      if (k.act === 'tb_clip') drawClipboard(cx, ty, s * 0.92, TEXT);
+      else if (k.act === 'tb_phr') drawBubble(cx, ty, s, TEXT);
+      else if (k.act === 'tb_emoji') drawEmojiFace(cx, ty, s * 0.88, TEXT);
+      else if (k.act === 'tb_lang') drawGlobe(cx, ty, s * 0.92, TEXT);
+      else if (k.act === 'tb_theme') drawPalette(cx, ty, s, TEXT);
+      else if (k.act === 'tb_size') drawSizeArrows(cx, ty, s, TEXT);
+      else if (k.act === 'tb_set') drawGear(cx, ty, s * 0.92, TEXT);
+    }
+  }
+
+  function drawBubble(cx, cy, s, color) {
+    ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.3, s * 0.15);
+    rr(cx - s * 0.50, cy - s * 0.44, s, s * 0.78, s * 0.22); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - s * 0.26, cy + s * 0.34);
+    ctx.lineTo(cx - s * 0.34, cy + s * 0.58);
+    ctx.lineTo(cx - s * 0.04, cy + s * 0.34);
+    ctx.stroke();
+    ctx.beginPath();
+    for (var i = 0; i < 2; i++) {
+      var yy = cy - s * 0.16 + i * s * 0.26;
+      ctx.moveTo(cx - s * 0.26, yy); ctx.lineTo(cx + s * 0.26, yy);
+    }
+    ctx.stroke();
+  }
+
+  function drawGlobe(cx, cy, s, color) {
+    ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.3, s * 0.13);
+    ctx.beginPath(); ctx.arc(cx, cy, s * 0.52, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, cy, s * 0.22, s * 0.52, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - s * 0.52, cy); ctx.lineTo(cx + s * 0.52, cy); ctx.stroke();
+  }
+
+  function drawPalette(cx, cy, s, color) {
+    ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.3, s * 0.13);
+    ctx.beginPath(); ctx.arc(cx, cy, s * 0.50, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(cx - s * 0.16, cy - s * 0.18, s * 0.09, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + s * 0.16, cy - s * 0.18, s * 0.09, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + s * 0.24, cy + s * 0.14, s * 0.09, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawSizeArrows(cx, cy, s, color) {
+    ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.3, s * 0.14);
+    ctx.beginPath(); ctx.moveTo(cx, cy - s * 0.52); ctx.lineTo(cx, cy + s * 0.52); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - s * 0.26, cy - s * 0.26); ctx.lineTo(cx, cy - s * 0.56); ctx.lineTo(cx + s * 0.26, cy - s * 0.26);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - s * 0.26, cy + s * 0.26); ctx.lineTo(cx, cy + s * 0.56); ctx.lineTo(cx + s * 0.26, cy + s * 0.26);
+    ctx.stroke();
+  }
+
+  function drawGear(cx, cy, s, color) {
+    ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.3, s * 0.13);
+    ctx.beginPath(); ctx.arc(cx, cy, s * 0.40, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, s * 0.15, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    for (var i = 0; i < 8; i++) {
+      var a = Math.PI * i / 4;
+      ctx.moveTo(cx + Math.cos(a) * s * 0.40, cy + Math.sin(a) * s * 0.40);
+      ctx.lineTo(cx + Math.cos(a) * s * 0.56, cy + Math.sin(a) * s * 0.56);
+    }
+    ctx.stroke();
+  }
+
+  function drawKeyPreview(g) {
+    if (!S.pressed) return;
+    var k = S.pressed;
+    if (k.act !== 'char' || S.layer === 'emoji' || !k.label) return;
+    var pw = Math.max(k.w * 1.12, g.w * 0.098), ph = Math.max(k.h * 0.84, g.w * 0.128);
+    var cx = k.x + k.w / 2, cy = k.y - ph / 2 - g.w * 0.012;
+    if (cy - ph / 2 < 0) cy = k.y + k.h + ph / 2 + g.w * 0.012;
+    ctx.fillStyle = TH.bg;
+    rr(cx - pw / 2, cy - ph / 2, pw, ph, g.w * 0.020); ctx.fill();
+    ctx.strokeStyle = accent(); ctx.globalAlpha = 0.75;
+    ctx.lineWidth = Math.max(1.3, g.w * 0.0022);
+    rr(cx - pw / 2, cy - ph / 2, pw, ph, g.w * 0.020); ctx.stroke();
+    ctx.globalAlpha = 1;
+    var lbl = k.label;
+    if (S.layer === 'en' && lbl.length === 1 && /[a-z]/.test(lbl) && S.shift) lbl = lbl.toUpperCase();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = TEXT;
+    if (k.digit) latin(g.fDigit * 1.30, 300);
+    else if (k.letter) font(g.fLetter * 1.45, 600);
+    else latin(g.fLetter * 1.45, 400);
+    ctx.fillText(lbl, cx, cy);
   }
 
   function drawEmojiLayer(g) {
@@ -568,7 +758,7 @@
 
   function drawPanel(g) {
     var b = g.panelBox, w = g.w;
-    ctx.fillStyle = '#000';
+    ctx.fillStyle = TH.bg;
     rr(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0, w * 0.03);
     ctx.fill();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -585,7 +775,7 @@
           ctx.fillRect(k.x + k.w / 2 - lw / 2, k.y + k.h - w * 0.008, lw, w * 0.008);
         }
       } else if (k.act === 'item') {
-        var items = (S.tab === 0) ? PHRASES : CLIP;
+        var items = (S.tab === 0) ? PHRASES : (S.pw ? ['الحافظة متقفلة في حقول كلمة المرور'] : CLIP);
         ctx.textAlign = 'right';
         font(g.fBot * 1.10, 400);
         ctx.fillStyle = TEXT;
@@ -617,7 +807,8 @@
     W = Math.max(260, Math.min(avail, 560));
     var maxH = window.innerHeight * 0.62;
     var hf = S.hf;
-    if (W * TOTAL * hf > maxH) hf = Math.max(0.8, maxH / (W * TOTAL));
+    var bands = S.pw ? (TOTAL - K.SUG_H) : TOTAL;
+    if (W * bands * hf > maxH) hf = Math.max(0.8, maxH / (W * bands));
     var g = layoutWith(W, hf);
     G = g;
     H = g.h;
@@ -663,7 +854,7 @@
       case 'phrases': S.panel = 0; S.tab = 0; relayout(); break;
       case 'tab': if (S.tab !== k.idx) { S.tab = k.idx; relayout(); } break;
       case 'item': {
-        var items = (S.tab === 0) ? PHRASES : CLIP;
+        var items = (S.tab === 0) ? PHRASES : (S.pw ? ['الحافظة متقفلة في حقول كلمة المرور'] : CLIP);
         var it = items[k.idx];
         S.panel = -1;
         insert(it + (S.tab === 0 ? ' ' : ''));
@@ -672,7 +863,53 @@
       }
       case 'close': S.panel = -1; relayout(); break;
       case 'emojiAll': break;
+      case 'sympage': S.symPage = S.symPage === 0 ? 1 : 0; relayout(); break;
+      case 'tb_clip':
+        if (S.panel >= 0 && S.tab === 1) { S.panel = -1; relayout(); }
+        else { S.panel = 0; S.tab = 1; relayout(); }
+        break;
+      case 'tb_phr':
+        if (S.panel >= 0 && S.tab === 0) { S.panel = -1; relayout(); }
+        else { S.panel = 0; S.tab = 0; relayout(); }
+        break;
+      case 'tb_emoji':
+        S.panel = -1;
+        setLayer(S.layer === 'emoji' ? 'ar' : 'emoji');
+        break;
+      case 'tb_lang':
+        S.panel = -1;
+        setLayer(S.layer === 'en' ? 'ar' : 'en');
+        break;
+      case 'tb_theme': {
+        var idx = (THEMES.indexOf(TH) + 1) % THEMES.length;
+        selectTheme(idx);
+        break;
+      }
+      case 'tb_size':
+        S.hf = (S.hf < 1.05) ? 1.15 : ((S.hf < 1.20) ? 0.90 : 1.0);
+        hfEl.value = Math.round(S.hf * 100);
+        hfVal.textContent = hfEl.value + '%';
+        relayout();
+        break;
+      case 'tb_set':
+        flash('شاشة الإعدادات موجودة في التطبيق');
+        break;
     }
+  }
+
+  var flashEl = null, flashTimer = null;
+  function flash(msg) {
+    if (!flashEl) {
+      flashEl = document.createElement('div');
+      flashEl.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;' +
+        'background:#1b1b1b;color:#eee;border:1px solid #333;border-radius:10px;padding:8px 14px;' +
+        'font-size:13px;z-index:9;transition:opacity .25s';
+      document.body.appendChild(flashEl);
+    }
+    flashEl.textContent = msg;
+    flashEl.style.opacity = '1';
+    if (flashTimer) clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () { flashEl.style.opacity = '0'; }, 1600);
   }
 
   function pos(e) {
@@ -697,6 +934,8 @@
     if (!k) { draw(); return; }
 
     if (k.act === 'back') {
+      S.backAnchor = p.x;
+      S.backSwipe = false;
       backspace();
       S.repeatDelay = setTimeout(function () {
         S.repeatTimer = setInterval(backspace, 55);
@@ -714,6 +953,16 @@
     if (!S.pressed) return;
     var p = pos(e);
     var k = S.pressed;
+
+    if (k.act === 'back') {
+      if (Math.abs(p.x - S.backAnchor) > W * 0.075) {
+        if (!S.backSwipe) { S.backSwipe = true; clearTimers(); }
+        deleteWord();
+        S.backAnchor = p.x;
+        S.swiped = true;
+      }
+      return;
+    }
 
     if (k.act === 'space' && S.panel < 0) {
       if (S.cursor) {
@@ -744,8 +993,11 @@
     }
     if (S.swiped) {
       S.swiped = false;
+      var wasBack = (k.act === 'back');
+      S.backSwipe = false;
       S.lastSpace = 0;
-      setLayer(S.layer === 'en' ? 'ar' : 'en');
+      if (!wasBack) setLayer(S.layer === 'en' ? 'ar' : 'en');
+      draw();
       return;
     }
     if (S.longHandled) { S.longHandled = false; draw(); return; }
@@ -775,14 +1027,37 @@
   });
 
   /* ---------- controls ---------- */
-  var dots = document.querySelectorAll('.dot');
-  for (var i = 0; i < dots.length; i++) {
-    dots[i].addEventListener('click', function () {
-      S.accent = this.getAttribute('data-accent');
-      for (var j = 0; j < dots.length; j++) dots[j].classList.toggle('on', dots[j] === this);
-      draw();
-    });
+  var chips = [];
+  function buildChips() {
+    var host = document.getElementById('themes');
+    for (var i = 0; i < THEMES.length; i++) {
+      (function (idx) {
+        var t = THEMES[idx];
+        var c = document.createElement('div');
+        c.className = 'chip' + (idx === 6 ? ' on' : '');
+        c.style.background = t.bg2 ? ('linear-gradient(180deg,' + t.bg + ',' + t.bg2 + ')') : t.bg;
+        var dot = document.createElement('i');
+        dot.style.background = t.a;
+        c.appendChild(dot);
+        c.title = t.n;
+        c.addEventListener('click', function () { selectTheme(idx); });
+        host.appendChild(c);
+        chips.push(c);
+      })(i);
+    }
   }
+  function selectTheme(idx) {
+    applyTheme(idx);
+    for (var j = 0; j < chips.length; j++) chips[j].classList.toggle('on', j === idx);
+    var nm = document.getElementById('thName');
+    if (nm) nm.textContent = 'السمة: ' + THEMES[idx].n;
+    relayout();
+    if (chips[idx] && chips[idx].scrollIntoView) {
+      try { chips[idx].scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { }
+    }
+  }
+  buildChips();
+  selectTheme(6);
   var hfEl = document.getElementById('hf'), hfVal = document.getElementById('hfval');
   hfEl.addEventListener('input', function () {
     S.hf = parseInt(this.value, 10) / 100;
@@ -798,6 +1073,12 @@
     document.getElementById('enBtn').classList.add('on');
     document.getElementById('arBtn').classList.remove('on');
     setLayer('en');
+  });
+  document.getElementById('pwBtn').addEventListener('click', function () {
+    S.pw = !S.pw;
+    this.classList.toggle('on', S.pw);
+    S.text = ''; S.caret = 0; S.panel = -1;
+    renderText(); relayout();
   });
   document.getElementById('clrBtn').addEventListener('click', function () {
     S.text = ''; S.caret = 0; S.lastSpace = 0;
