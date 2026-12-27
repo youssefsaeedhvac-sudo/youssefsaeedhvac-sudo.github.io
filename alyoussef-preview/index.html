@@ -156,16 +156,18 @@
   .stepbtn:active{background:#F1F4F8}
   .sethint{color:var(--muted);font-size:12px;margin:2px 16px 10px;line-height:1.7}
   .sect2{color:var(--navy);font-size:16px;font-weight:700;margin:16px 20px 8px}
+  .resetpill{border:0;background:#F7F8FA;color:var(--navy);border-radius:10px;
+    padding:8px 14px;font:inherit;font-size:12.5px;flex:none}
   .prayer{padding:10px 0;border-bottom:1px solid #ECECEC}
   .prayer:last-child{border-bottom:0}
   .pline{display:flex;align-items:center;gap:8px}
   .pline .sw{width:38px;height:22px;border-radius:11px;background:var(--accent);position:relative;flex:none}
   .pline .sw:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff}
   .pline .pn{font-size:16px;color:var(--text)}
-  .pline.mz{padding:6px 0 2px 46px}
-  .pline.mz .mname{flex:1;color:var(--muted);font-size:12px}
-  .pline.mz .choose{border:1px solid var(--line);border-radius:10px;padding:4px 10px;
-    font-size:11.5px;color:var(--navy);background:#fff}
+  .pline.mz{padding:8px 0 6px 0;gap:10px}
+  .pline.mz .mname{flex:1;color:var(--second);font-size:15px}
+  .pline.mz .choose{border:1px solid var(--line);border-radius:12px;padding:8px 16px;
+    font-size:13.5px;color:var(--navy);background:#fff;font-weight:600}
   .pline.vol{padding:6px 0 0 0;gap:8px}
   .pline.vol .vlbl{color:var(--second);font-size:12px}
   .pline.vol .vval{color:var(--navy);font-size:13px;font-weight:700;width:20px;text-align:center}
@@ -452,12 +454,8 @@ function athkarScreen(){
         <div class="btitle">${esc(D.s.athkar_sabah_title)}</div>
         <div class="bsub" id="ath-progress"></div>
       </div>
+      <button id="ath-reset" class="resetpill">${esc(D.s.athkar_reset)}</button>
     </div>
-  </div>
-  <div class="clockbar">
-    <b id="ath-day"></b>
-    <span style="flex:1"></span>
-    <button id="ath-reset">تصفير</button>
   </div>
   <div class="scroll">
     <div id="ath-list" style="padding-top:6px"></div>
@@ -469,13 +467,11 @@ function renderAthkar(){
   const list = document.getElementById('ath-list');
   const empty = document.getElementById('ath-empty');
   const prog = document.getElementById('ath-progress');
-  const dayLabel = document.getElementById('ath-day');
   if (!list) return;
   const counts = dayCounts();
   const items = athkarItems();
   const done = items.filter(it => (counts[it.id] || 0) >= (it.count || 1)).length;
   prog.innerHTML = '<span dir="ltr">' + done + ' / ' + items.length + '</span>';
-  dayLabel.textContent = todayKey();
 
   const rows = items.filter(it => (counts[it.id] || 0) < (it.count || 1));
   empty.style.display = rows.length ? 'none' : 'block';
