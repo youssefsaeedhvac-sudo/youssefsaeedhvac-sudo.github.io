@@ -164,25 +164,20 @@
   .pline .sw{width:38px;height:22px;border-radius:11px;background:var(--accent);position:relative;flex:none}
   .pline .sw:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff}
   .pline .pn{font-size:16px;color:var(--text)}
-  .pline.mz{padding:9px 0 7px 0;gap:16px}
-  .pline.mz .mname{flex:1;color:var(--navy);font-size:16px;font-weight:700}
-  .pline.mz .choose{background:var(--navy);border:1px solid var(--accent);border-radius:14px;
-    padding:9px 20px;font-size:14px;color:#fff;font-weight:700;flex:none}
+  .pline.mz{padding:8px 0 6px 0;gap:10px}
+  .pline.mz .mname{flex:1;color:var(--second);font-size:15px}
+  .pline.mz .choose{border:1px solid var(--line);border-radius:12px;padding:8px 16px;
+    font-size:13.5px;color:var(--navy);background:#fff;font-weight:600}
   .pline.vol{padding:6px 0 0 0;gap:8px}
   .pline.vol .vlbl{color:var(--second);font-size:12px}
   .pline.vol .vval{color:var(--navy);font-size:13px;font-weight:700;width:20px;text-align:center}
-  .vrange{flex:1;-webkit-appearance:none;appearance:none;height:18px;background:transparent;
-    margin:0 16px}
-  .vrange::-webkit-slider-runnable-track{height:4px;border-radius:2px;
-    background:linear-gradient(to left,var(--accent) var(--p,50%),#DDE3E9 var(--p,50%))}
-  .vrange::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
-    background:var(--accent);border:2px solid var(--navy);margin-top:-8px}
+  .vrange{flex:1;accent-color:var(--accent);height:22px}
   /* شاشة الأذان */
   .alarm{height:100%;background:var(--navy);display:flex;flex-direction:column;
     align-items:center;justify-content:center;padding:0 28px;text-align:center}
   .alarm .atitle{color:#fff;font-size:34px;font-weight:700}
   .alarm .atime{color:var(--accent);font-size:42px;font-weight:700;margin-top:6px}
-  .alarm .arange{width:calc(100% - 104px);flex:none;margin:26px 0 0}
+  .alarm .arange{width:calc(100% - 56px);flex:none;margin:26px 0 0}
   .alarm .alevel{color:#9FB4C8;font-size:14px;margin-top:10px}
   .alarm .abtn{width:100%;border-radius:14px;padding:20px 0;font-size:22px;font-weight:700}
   .alarm .ahide{background:#1B3E60;color:#fff;margin-top:34px}
@@ -196,9 +191,9 @@
 <body>
 <div class="page">
   <div class="intro">
-    <h1>معاينة اليوسف (إسلامي) قبل التثبيت — النسخة 92</h1>
+    <h1>معاينة اليوسف (إسلامي) قبل التثبيت — النسخة 93</h1>
     <p>دي صفحة معاينة للشاشات اللي اتغيرت، مبنية من <b>ملفات البرنامج نفسها</b>: نفس الكلمات من strings.xml، ونفس المقاسات من ملفات الشاشات، ونفس فصول الكتب من ملفات البرنامج. الشاشات شغالة: اكتب في خانة البحث وشوف النتيجة زي ما هتحصل في البرنامج.</p>
-    <p><b>الجديد في 92:</b> مستوى الصوت بقى من 1 لـ 7 (7 آخر صوت الموبايل و1 أقل صوت مسموع) في الإعدادات وشاشة الأذان، والسلايدر بقى أقصر وأنحف، واسم المؤذن وزرار «اختار المؤذن» بقوا أوضح ومفصولين عن بعض.</p>
+    <p><b>الجديد في 93:</b> شاشة الإعدادات رجعت زي 91 بالظبط (نفس التخطيط والأحجام وشكل اسم المؤذن)، والتغيير الوحيد إن مستوى الصوت بقى من 1 لـ 7 بدل 15 والافتراضي 5. ولو غيّرت الصوت والأذان شغال، الأذان بيتغيّر على طول على نفس المستوى.</p>
     <p><b>اللي قبل كده:</b> مستوى صوت لكل أذان لوحده، وشاشة الأذكار بقى فيها لمسة بتغيّر لون الذكر، والذكر اللي يخلص عدده يختفي ويرجع أول ما اليوم يتغير، وزرار التصفير بيرجّعهم كلهم، والتسبيح (100) بقى آخر المجموعة. جرّب بنفسك تحت.</p>
     <p><b>اللي اتغير قبل كده:</b> البحث في الكتب اتشال من الشاشة الرئيسية. البحث بقى جوه كل كتاب في أعلى الشاشة على الشمال: رياض الصالحين، حصن المسلم، قصص الأنبياء. البحث في حصن المسلم وقصص الأنبياء بقى بالكلمة في نص الكتاب. البحث اتشال من الأربعين النووية.</p>
     <p>أوقات الصلاة في الصورة الرئيسية قيم تجريبية للعرض بس، مش مواقيت حقيقية.</p>
@@ -560,7 +555,7 @@ function volumes(){
     const stored = JSON.parse(sessionStorage.getItem(VOL_KEY) || 'null');
     if (stored && stored.length === 5) return stored;
   } catch (e) {}
-  return [3, 3, 3, 3, 3];      // نفس الافتراضي في Prefs: 3 من 7 لكل صلاة
+  return [5, 5, 5, 5, 5];      // نفس الافتراضي في Prefs: 5 من 7 لكل صلاة
 }
 
 function settingsScreen(){
@@ -693,13 +688,13 @@ const SCREENS = [
   {
     id: 'settings',
     cap: 'الإعدادات — صوت الأذان',
-    sub: 'اسم المؤذن أوضح وزرار «اختار المؤذن» باين ومفصول عنه، والسلايدر تحته أقصر وأنحف، ومستواه من 1 لـ 7',
+    sub: 'الشاشة رجعت زي 91 بالظبط، والتغيير الوحيد إن مستوى الصوت بقى من 1 لـ 7 والافتراضي 5',
     html: () => settingsScreen()
   },
   {
     id: 'alarm',
     cap: 'شاشة الأذان',
-    sub: 'نفس السلايدر بس أقصر وأنحف، والرقم من 1 لـ 7: 7 آخر صوت الموبايل و1 أقل صوت مسموع',
+    sub: 'زي 91، والرقم من 1 لـ 7، ولو غيّرت الصوت وهي شغالة الأذان بيتغيّر في نفس اللحظة',
     html: () => alarmScreen()
   }
 ];
