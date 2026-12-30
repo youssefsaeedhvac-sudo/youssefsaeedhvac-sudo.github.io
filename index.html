@@ -187,6 +187,20 @@
     border-radius:999px;padding:4px 9px;line-height:1.45;white-space:nowrap}
   .point::before{content:"";width:6px;height:6px;border-radius:50%;background:#C9A44C;flex:0 0 auto}
   .dl-count{color:#4E6B79;font-size:12.5px;margin:10px 0 0;text-align:center;font-variant-numeric:tabular-nums}
+
+  /* زر المشاركة */
+  .share-wrap{display:flex;justify-content:center;margin:22px 0 0}
+  .share{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:9px 18px;border-radius:999px;cursor:pointer;
+    font-family:"Kufi",sans-serif;font-size:13.5px;font-weight:600;line-height:1.6;
+    color:var(--gold-l);background:rgba(201,164,76,.10);
+    border:1px solid rgba(201,164,76,.45);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .share:active{transform:translateY(1px)}
+  .share svg{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .share.done{color:#cfeee7;background:rgba(154,216,202,.10);border-color:rgba(154,216,202,.45)}
 </style>
 </head>
 <body>
@@ -246,6 +260,12 @@
 
   <footer>
     <div class="top-rule"></div>
+    <div class="share-wrap">
+      <button class="share" id="share" type="button" aria-label="شارك الموقع">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v4.1A1.9 1.9 0 0 0 6.9 20h10.2a1.9 1.9 0 0 0 1.9-1.9V14"/></svg>
+        <span id="share-t">شارك الموقع</span>
+      </button>
+    </div>
     <span dir="ltr">Youssef Saeed</span><span class="dot">·</span>يوسف سعيد<br>
     © 2026
   </footer>
@@ -302,6 +322,60 @@
       two: 'المسبحة اتحمّلت مرتين',
       few: 'المسبحة اتحمّلت {n} مرات',
       many: 'المسبحة اتحمّلت {n} مرة'
+    });
+  })();
+</script>
+<script>
+  (function () {
+    var btn = document.getElementById('share');
+    var label = document.getElementById('share-t');
+    if (!btn || !label) return;
+    var SITE = 'https://youssefsaeedhvac-sudo.github.io/';
+    var TEXT = 'اليوسف (إسلامي) — مواقيت الصلاة والقرآن، شغال من غير نت ومفيش إعلانات. جرّبه من هنا:';
+    var original = label.textContent;
+    var timer = null;
+
+    function flash(msg) {
+      label.textContent = msg;
+      btn.classList.add('done');
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        label.textContent = original;
+        btn.classList.remove('done');
+      }, 2200);
+    }
+
+    function copyFallback() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(SITE).then(function () { flash('اتنسخ'); }, function () { legacyCopy(); });
+      } else {
+        legacyCopy();
+      }
+    }
+
+    function legacyCopy() {
+      var ta = document.createElement('textarea');
+      ta.value = SITE;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) { flash('اتنسخ'); } else { flash('اللينك: ' + SITE); }
+    }
+
+    btn.addEventListener('click', function () {
+      if (navigator.share) {
+        navigator.share({ title: 'اليوسف (إسلامي)', text: TEXT, url: SITE }).catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          copyFallback();
+        });
+      } else {
+        copyFallback();
+      }
     });
   })();
 </script>
